@@ -301,6 +301,8 @@
             }
         };
 
+        var SAVE_FILES = ['SaveData.bin', 'SData.bin', 'UData.bin', 'Achievements.bin'];
+        var SAVE_BASE_URL = 'https://cdn.jsdelivr.net/gh/Ayaanyx7/Sonic-Mania-InYourBrowser@main/';
         var Module = {
             preRun: [function() {
                 FS.mkdir('/saves');
@@ -316,16 +318,35 @@
                     } catch(e) {
                         console.log('No existing save data found:', e);
                     }
+                    Module.addRunDependency('load-saves');
+Promise.all(SAVE_FILES.map(function(file) {
+    if (FS.analyzePath('/saves/' + file).exists) {
+        FS.writeFile('/' + file, FS.readFile('/saves/' + file));
+        return Promise.resolve();
+    }
+    return fetch(SAVE_BASE_URL + file)
+        .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+        .then(function(buf) {
+            if (!buf) return;
+            var arr = new Uint8Array(buf);
+            FS.writeFile('/' + file, arr);
+            FS.writeFile('/saves/' + file, arr);
+        });
+})).then(function() {
+    FS.syncfs(false, function() { Module.removeRunDependency('load-saves'); });
+});
+
+                    
                 });
             }],
             postRun: [function() {
                 finishLoading();
 
                 setInterval(function() {
-                    try {
-                        var data = FS.readFile('/SaveData.bin');
-                        FS.writeFile('/saves/SaveData.bin', data);
-                    } catch(e) {}
+SAVE_FILES.forEach(function(file) {
+    try { FS.writeFile('/saves/' + file, FS.readFile('/' + file)); } catch (e) {}
+});
+
                     FS.syncfs(false, function(err) {
                         if (err) console.log('FS save error:', err);
                     });
