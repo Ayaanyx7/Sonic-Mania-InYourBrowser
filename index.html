@@ -390,7 +390,7 @@
     </script>
     <script src="https://cdn.jsdelivr.net/gh/UGBONTOP/Sonic-Mania-InYourBrowser@main/Data.js"></script>
     <script async type="text/javascript" src="https://cdn.jsdelivr.net/gh/UGBONTOP/Sonic-Mania-InYourBrowser@refs/heads/main/RSDKv5U.js"></script>
-    <script>
+<script>
 window.addEventListener('DOMContentLoaded', () => {
   document.head.insertAdjacentHTML('beforeend',
     '<meta name="apple-mobile-web-app-capable" content="yes">' +
@@ -401,19 +401,27 @@ window.addEventListener('DOMContentLoaded', () => {
   s.textContent = [
     '#sonic-touch-ui{position:fixed;inset:0;pointer-events:none;z-index:999;user-select:none;-webkit-user-select:none;}',
     '.st-btn,#st-dpad{position:absolute;pointer-events:auto;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.45);color:#fff;font-family:sans-serif;font-weight:bold;touch-action:none;backdrop-filter:blur(2px);}',
-    '#st-dpad{left:25px;bottom:25px;width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;}',
-    '#st-stick{width:55px;height:55px;border-radius:50%;background:rgba(255,255,255,0.5);pointer-events:none;transition:transform 0.05s;}',
-    '.st-btn{border-radius:50%;display:flex;align-items:center;justify-content:center;}',
+    '#st-dpad{left:30px;bottom:30px;width:155px;height:155px;border-radius:50%;display:flex;align-items:center;justify-content:center;}',
+    '#st-stick{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.5);pointer-events:none;transition:transform 0.05s;}',
+    '.st-btn{border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;width:62px;height:62px;}',
     '.st-btn.active{background:rgba(255,255,255,0.55);transform:scale(0.95);}',
-    '#st-jump{right:30px;bottom:45px;width:78px;height:78px;font-size:20px;}',
-    '#st-aux{right:120px;bottom:30px;width:52px;height:52px;font-size:14px;}',
+    '#st-a{right:85px;bottom:25px;}',
+    '#st-b{right:25px;bottom:85px;}',
+    '#st-x{right:145px;bottom:85px;}',
+    '#st-y{right:85px;bottom:145px;}',
     '#st-start{right:160px;top:15px;width:72px;height:34px;border-radius:6px;font-size:12px;}'
   ].join('');
   document.head.appendChild(s);
 
   const ui = document.createElement('div');
   ui.id = 'sonic-touch-ui';
-  ui.innerHTML = '<div id="st-dpad"><div id="st-stick"></div></div><div id="st-jump" class="st-btn">A</div><div id="st-aux" class="st-btn">Y</div><div id="st-start" class="st-btn">START</div>';
+  ui.innerHTML =
+    '<div id="st-dpad"><div id="st-stick"></div></div>' +
+    '<div id="st-a" class="st-btn">A</div>' +
+    '<div id="st-b" class="st-btn">B</div>' +
+    '<div id="st-x" class="st-btn">X</div>' +
+    '<div id="st-y" class="st-btn">Y</div>' +
+    '<div id="st-start" class="st-btn">START</div>';
   document.body.appendChild(ui);
 
   const keys = {
@@ -421,8 +429,10 @@ window.addEventListener('DOMContentLoaded', () => {
     down:  { key: 'ArrowDown',  code: 'ArrowDown',  keyCode: 40, down: false },
     left:  { key: 'ArrowLeft',  code: 'ArrowLeft',  keyCode: 37, down: false },
     right: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39, down: false },
-    jump:  { key: 'a',          code: 'KeyA',       keyCode: 65, down: false },
-    aux:   { key: 'w',          code: 'KeyW',       keyCode: 87, down: false },
+    a:     { key: 'a',          code: 'KeyA',       keyCode: 65, down: false },
+    b:     { key: 's',          code: 'KeyS',       keyCode: 83, down: false },
+    x:     { key: 'q',          code: 'KeyQ',       keyCode: 81, down: false },
+    y:     { key: 'w',          code: 'KeyW',       keyCode: 87, down: false },
     start: { key: 'Enter',      code: 'Enter',      keyCode: 13, down: false }
   };
 
@@ -490,8 +500,10 @@ window.addEventListener('DOMContentLoaded', () => {
     el.addEventListener('touchend', end);
     el.addEventListener('touchcancel', end);
   };
-  bindBtn('st-jump', keys.jump);
-  bindBtn('st-aux', keys.aux);
+  bindBtn('st-a', keys.a);
+  bindBtn('st-b', keys.b);
+  bindBtn('st-x', keys.x);
+  bindBtn('st-y', keys.y);
   bindBtn('st-start', keys.start);
 });
 </script>
