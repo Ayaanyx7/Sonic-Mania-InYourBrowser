@@ -390,5 +390,110 @@
     </script>
     <script src="https://cdn.jsdelivr.net/gh/UGBONTOP/Sonic-Mania-InYourBrowser@main/Data.js"></script>
     <script async type="text/javascript" src="https://cdn.jsdelivr.net/gh/UGBONTOP/Sonic-Mania-InYourBrowser@refs/heads/main/RSDKv5U.js"></script>
+    <script>
+window.addEventListener('DOMContentLoaded', () => {
+  document.head.insertAdjacentHTML('beforeend',
+    '<meta name="apple-mobile-web-app-capable" content="yes">' +
+    '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
+  );
+
+  const s = document.createElement('style');
+  s.textContent = [
+    '#sonic-touch-ui{position:fixed;inset:0;pointer-events:none;z-index:999;user-select:none;-webkit-user-select:none;}',
+    '.st-btn,#st-dpad{position:absolute;pointer-events:auto;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.45);color:#fff;font-family:sans-serif;font-weight:bold;touch-action:none;backdrop-filter:blur(2px);}',
+    '#st-dpad{left:25px;bottom:25px;width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;}',
+    '#st-stick{width:55px;height:55px;border-radius:50%;background:rgba(255,255,255,0.5);pointer-events:none;transition:transform 0.05s;}',
+    '.st-btn{border-radius:50%;display:flex;align-items:center;justify-content:center;}',
+    '.st-btn.active{background:rgba(255,255,255,0.55);transform:scale(0.95);}',
+    '#st-jump{right:30px;bottom:45px;width:78px;height:78px;font-size:20px;}',
+    '#st-aux{right:120px;bottom:30px;width:52px;height:52px;font-size:14px;}',
+    '#st-start{right:160px;top:15px;width:72px;height:34px;border-radius:6px;font-size:12px;}'
+  ].join('');
+  document.head.appendChild(s);
+
+  const ui = document.createElement('div');
+  ui.id = 'sonic-touch-ui';
+  ui.innerHTML = '<div id="st-dpad"><div id="st-stick"></div></div><div id="st-jump" class="st-btn">A</div><div id="st-aux" class="st-btn">Y</div><div id="st-start" class="st-btn">START</div>';
+  document.body.appendChild(ui);
+
+  const keys = {
+    up:    { key: 'ArrowUp',    code: 'ArrowUp',    keyCode: 38, down: false },
+    down:  { key: 'ArrowDown',  code: 'ArrowDown',  keyCode: 40, down: false },
+    left:  { key: 'ArrowLeft',  code: 'ArrowLeft',  keyCode: 37, down: false },
+    right: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39, down: false },
+    jump:  { key: 'a',          code: 'KeyA',       keyCode: 65, down: false },
+    aux:   { key: 'w',          code: 'KeyW',       keyCode: 87, down: false },
+    start: { key: 'Enter',      code: 'Enter',      keyCode: 13, down: false }
+  };
+
+  const setKey = (k, pressed) => {
+    if (k.down === pressed) return;
+    k.down = pressed;
+    if (pressed) window.focus();
+    const evt = new KeyboardEvent(pressed ? 'keydown' : 'keyup', {
+      key: k.key, code: k.code, keyCode: k.keyCode, which: k.keyCode,
+      bubbles: true, cancelable: true
+    });
+    document.dispatchEvent(evt);
+    window.dispatchEvent(evt);
+  };
+
+  const dpad = document.getElementById('st-dpad');
+  const stick = document.getElementById('st-stick');
+  let dpadTouchId = null;
+
+  const updateDpad = (touch) => {
+    const rect = dpad.getBoundingClientRect();
+    const dx = touch.clientX - (rect.left + rect.width / 2);
+    const dy = touch.clientY - (rect.top + rect.height / 2);
+    const deadzone = 18;
+    const clamped = Math.min(Math.hypot(dx, dy), 45);
+    const angle = Math.atan2(dy, dx);
+    stick.style.transform = 'translate(' + (Math.cos(angle) * clamped) + 'px,' + (Math.sin(angle) * clamped) + 'px)';
+    setKey(keys.left,  dx < -deadzone);
+    setKey(keys.right, dx > deadzone);
+    setKey(keys.up,    dy < -deadzone);
+    setKey(keys.down,  dy > deadzone);
+  };
+
+  dpad.addEventListener('touchstart', e => {
+    e.preventDefault();
+    if (dpadTouchId === null) {
+      dpadTouchId = e.changedTouches[0].identifier;
+      updateDpad(e.changedTouches[0]);
+    }
+  }, { passive: false });
+
+  dpad.addEventListener('touchmove', e => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      if (t.identifier === dpadTouchId) updateDpad(t);
+    }
+  }, { passive: false });
+
+  const resetDpad = e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === dpadTouchId) {
+        dpadTouchId = null;
+        stick.style.transform = 'translate(0px,0px)';
+        ['left', 'right', 'up', 'down'].forEach(d => setKey(keys[d], false));
+      }
+    }
+  };
+  dpad.addEventListener('touchend', resetDpad);
+  dpad.addEventListener('touchcancel', resetDpad);
+
+  const bindBtn = (id, keyObj) => {
+    const el = document.getElementById(id);
+    el.addEventListener('touchstart', e => { e.preventDefault(); el.classList.add('active'); setKey(keyObj, true); }, { passive: false });
+    const end = e => { e.preventDefault(); el.classList.remove('active'); setKey(keyObj, false); };
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+  };
+  bindBtn('st-jump', keys.jump);
+  bindBtn('st-aux', keys.aux);
+  bindBtn('st-start', keys.start);
+});
+</script>
 </body>
 </html>
